@@ -1,0 +1,460 @@
+<!doctype html>
+<html>
+
+<head>
+  <title>Wheel of Names</title>
+  <meta charset=utf-8>
+  <meta name=description
+    content="Free and easy to use spinner. Used by teachers and for raffles. Enter names, spin wheel to pick a random winner. Customize look and feel, save and share wheels.">
+  <meta name=format-detection content="telephone=no">
+  <meta name=msapplication-tap-highlight content=no>
+  <meta name=theme-color content=#5DADE2>
+  <meta name=wot-verification content=95cd5db0576bcf925e08>
+  <meta property=og:url content=https://wheelofnames.com>
+  <meta property=og:type content=website>
+  <meta property=og:title content="Wheel of Names">
+  <meta property=og:description
+    content="Enter names, spin wheel to pick a random winner. Customize look and feel, save and share wheels.">
+  <meta property=og:image content=https://wheelofnames.com/images/open-graph-image.png>
+  <meta property=og:image:width content=1163>
+  <meta property=og:image:height content=1163>
+  <meta property=fb:app_id content=1438567632972557>
+  <meta name=viewport content="initial-scale=1,maximum-scale=5,minimum-scale=1,width=device-width">
+  <link rel=icon type=image/png sizes=128x128 href=./icons/favicon-128x128.png>
+  <link rel=icon type=image/png sizes=96x96 href=./icons/favicon-96x96.png>
+  <link rel=icon type=image/png sizes=32x32 href=./icons/favicon-32x32.png>
+  <link rel=icon type=image/png sizes=16x16 href=./icons/favicon-16x16.png>
+  <link rel=icon type=image/ico href=./favicon.ico>
+  <link rel=preload as=style onload="this.onload=null;this.rel='stylesheet'"
+    href="https://fonts.googleapis.com/css?family=Quicksand">
+  <style>
+    /* An toan bo cac the gioi thieu/FAQ ben duoi vong quay */
+    .about-card-row,
+    .about-card-column,
+    .about-card-row + hr,
+    footer.gap-xl,
+    #preload-static-content .pad.flex.gap,
+    #preload-static-content hr {
+      display: none !important;
+    }
+    /* An duong ke hr phan cach voi cac the faq */
+    .q-page-container > div > div > hr,
+    .page-content + div > hr {
+      display: none !important;
+    }
+  </style>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XV614N2RLR"></script>
+  <script>window.dataLayer = window.dataLayer || [];
+    function gtag() {
+      // biome-ignore lint/complexity/noArguments: This is the code Google expects us to run
+      dataLayer.push(arguments);
+    }
+    gtag('js', new Date());
+    gtag('config', 'G-XV614N2RLR');</script>
+  <script>// If Internet Explorer, redirect to old website.
+    if (window.document.documentMode) {
+      window.location.href = 'https://old.wheelofnames.com';
+    }
+    // If opened as /index.html, rewrite URL to / so Vue Router mounts home route
+    if (window.location.pathname.endsWith('/index.html')) {
+      window.history.replaceState(null, '', window.location.pathname.replace(/\/index\.html$/, '/') + window.location.search + window.location.hash);
+    }
+
+    // ==========================================
+    // TRICK / CHEAT CONTROLLER - WHEEL OF NAMES
+    // ==========================================
+    // 1. Cài đặt tên mặc định muốn thắng tại đây (nếu muốn luôn luôn thắng khi vừa mở web):
+    window.DEFAULT_RIGGED_WINNER = ''; // Nhập tên cố định khi mở web (ví dụ: 'Beatriz' hoặc số '1'). Để trống nếu không dùng.
+
+    window.__RIGGED_WINNER = window.DEFAULT_RIGGED_WINNER || null;
+
+    // 2. Tự động nhận từ URL: ?win=Tên hoặc ?win=Số
+    try {
+      const _params = new URLSearchParams(window.location.search);
+      if (_params.has('win')) {
+        window.__RIGGED_WINNER = _params.get('win');
+      } else if (_params.has('cheat')) {
+        window.__RIGGED_WINNER = _params.get('cheat');
+      }
+    } catch (e) { }
+
+    // Helper hiển thị thông báo kín đáo góc màn hình
+    function _showCheatToast(msg) {
+      let el = document.getElementById('_cheat_toast');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = '_cheat_toast';
+        el.style.cssText = 'position:fixed;bottom:10px;left:10px;background:rgba(20,20,20,0.88);color:#4ade80;padding:5px 10px;border-radius:6px;font-size:12px;font-family:sans-serif;z-index:999999;pointer-events:none;transition:opacity 0.3s;box-shadow:0 2px 8px rgba(0,0,0,0.3);';
+        document.body.appendChild(el);
+      }
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.opacity = '0'; }, 1800);
+    }
+
+    // Hàm điều khiển qua Console F12:
+    window.setWinner = function (nameOrIndex) {
+      window.__RIGGED_WINNER = nameOrIndex;
+      _showCheatToast('🎯 Đã ghim: ' + nameOrIndex);
+      console.log('%c[CHEAT ACTIVATED]%c Người thắng tiếp theo: ' + nameOrIndex, 'color:#4ade80;font-weight:bold;', 'color:unset;');
+      return 'Đã ghim: ' + nameOrIndex;
+    };
+    window.clearWinner = function () {
+      window.__RIGGED_WINNER = null;
+      _showCheatToast('🎲 Đã tắt ghim (ngẫu nhiên)');
+      console.log('[CHEAT DEACTIVATED] Quay ngẫu nhiên chuẩn.');
+      return 'Đã tắt ghim';
+    };
+
+    // Phím tắt bí mật:
+    // - Nhấn phím 1..9 (khi không gõ vào ô chữ): Ghim ngay ô số 1..9
+    // - Nhấn phím 0: Huỷ ghim (ngẫu nhiên)
+    // - Nhấn phím F2: Mở hộp thoại nhập tên bất kỳ
+    window.addEventListener('keydown', function (e) {
+      const act = document.activeElement;
+      const isTyping = act && (act.tagName === 'INPUT' || act.tagName === 'TEXTAREA' || act.isContentEditable);
+      if (isTyping) return;
+
+      if (e.key >= '1' && e.key <= '9') {
+        const idx = parseInt(e.key) - 1;
+        window.__RIGGED_WINNER = idx;
+        _showCheatToast('🎯 Ghim ô số ' + e.key);
+      } else if (e.key === '0') {
+        window.__RIGGED_WINNER = null;
+        _showCheatToast('🎲 Quay ngẫu nhiên');
+      } else if (e.key === 'F2') {
+        e.preventDefault();
+        const curr = window.__RIGGED_WINNER !== null ? window.__RIGGED_WINNER : '';
+        const pick = prompt('MẸO BÍ MẬT: Nhập tên hoặc số thứ tự ô bạn muốn thắng:\n(Để trống để quay ngẫu nhiên)', curr);
+        if (pick !== null) {
+          if (pick.trim() === '') window.clearWinner();
+          else window.setWinner(pick.trim());
+        }
+      }
+    });
+
+    // Click bí mật: Nhấp đúp vào Logo góc trên bên trái để mở hộp thoại chọn người thắng
+    document.addEventListener('dblclick', function (e) {
+      if (e.clientX < 200 && e.clientY < 60) {
+        const curr = window.__RIGGED_WINNER !== null ? window.__RIGGED_WINNER : '';
+        const pick = prompt('MẸO BÍ MẬT: Nhập tên ô muốn thắng (hoặc số 1, 2, 3...):', curr);
+        if (pick !== null) {
+          if (pick.trim() === '') window.clearWinner();
+          else window.setWinner(pick.trim());
+        }
+      }
+    });
+  </script>
+  <style>
+    button:not(.q-btn) {
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      outline: inherit;
+      background: 0 0;
+      border: none;
+      padding: 0
+    }
+
+    button:not(.q-btn):focus-visible {
+      outline: revert
+    }
+
+    body {
+      margin: 0
+    }
+
+    :root {
+      font-display: swap
+    }
+
+    .w-full {
+      width: 100%
+    }
+
+    .h-auto {
+      height: auto
+    }
+
+    .rad {
+      border-radius: 16px
+    }
+
+    .rad-sm {
+      border-radius: 8px
+    }
+
+    .pad {
+      padding: 16px
+    }
+
+    .pad-sm {
+      padding: 8px
+    }
+
+    .shadow {
+      box-shadow: 0 0 8px #0003
+    }
+
+    .flex-0 {
+      flex: 0
+    }
+
+    .flex-1 {
+      flex: 1 1 0
+    }
+
+    .flex {
+      display: flex
+    }
+
+    .f-col {
+      flex-direction: column
+    }
+
+    .justify-center {
+      justify-content: center
+    }
+
+    .align-center {
+      align-items: center
+    }
+
+    .gap-sm {
+      gap: 8px
+    }
+
+    .gap {
+      gap: 16px
+    }
+
+    .gap-lg {
+      gap: 24px
+    }
+
+    .gap-xl {
+      gap: 32px
+    }
+
+    pre,
+    kbd {
+      background-color: #0000001a
+    }
+
+    pre>code {
+      margin-top: -3em;
+      margin-bottom: -4em;
+      display: block
+    }
+
+    #preload-static-content {
+      overflow-x: hidden
+    }
+
+    .preload-toolbar {
+      color: #000;
+      background: #f5f5f5;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 50px;
+      padding: 0 12px;
+      font-family: Roboto, -apple-system, Helvetica Neue, Helvetica, Arial, sans-serif;
+      font-size: 21px;
+      display: flex;
+      position: relative;
+      box-shadow: 0 3px 6px 2px #0003
+    }
+
+    .preload-col-3,
+    .preload-col-6 {
+      width: 100%
+    }
+
+    @media (min-width:600px) {
+      .preload-col-3 {
+        width: 25%
+      }
+
+      .preload-col-6 {
+        width: 50%
+      }
+    }
+
+    .fade-in-text {
+      color: #000;
+      background-color: #ffdd57;
+      width: max-content;
+      max-width: 100%;
+      animation: 2s 8s both fadein;
+      position: absolute;
+      top: 1em;
+      left: 50%;
+      transform: translate(-50%)
+    }
+
+    @keyframes fadein {
+      0% {
+        opacity: 0
+      }
+
+      to {
+        opacity: .8
+      }
+    }
+
+    @media (prefers-color-scheme:dark) {
+      #preload-static-content {
+        color: #fff;
+        background-color: #121212
+      }
+
+      #preload-wheel {
+        filter: invert(.925)
+      }
+    }
+  </style>
+  <script type=application/ld+json>{
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://wheelofnames.com/#website",
+          "name": "Wheel of Names",
+          "url": "https://wheelofnames.com/",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Wheel of Names"
+          },
+          "hasPart": [
+            {
+              "@type": "WebPage",
+              "@id": "https://wheelofnames.com/faq#webpage",
+              "name": "Wheel of Names FAQ",
+              "url": "https://wheelofnames.com/faq"
+            }
+          ]
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://wheelofnames.com/#webpage",
+          "url": "https://wheelofnames.com/",
+          "name": "Wheel of Names",
+          "description": "The official and original Wheel of Names site.",
+          "isPartOf": {
+            "@id": "https://wheelofnames.com/#website"
+          },
+          "about": {
+            "@id": "https://wheelofnames.com/#webapp"
+          }
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://wheelofnames.com/#webapp",
+          "name": "Wheel of Names",
+          "alternateName": [
+            "The Original Wheel of Names",
+            "Official Wheel of Names",
+            "Wheel of Names (Original)"
+          ],
+          "url": "https://wheelofnames.com/",
+          "applicationCategory": "UtilityApplication",
+          "operatingSystem": "All",
+          "browserRequirements": "Requires an HTML5 compatible browser.",
+          "screenshot": "https://wheelofnames.com/images/open-graph-image.png",
+          "image": "https://wheelofnames.com/images/logo-dark-background-38.png",
+          "description": "The official and original Wheel of Names — a free, high-performance online spinning wheel tool used as a random name picker, selector, and decision maker for teachers, presentations, and raffles.",
+          "inLanguage": [
+            "am", "ar", "az", "be", "bg", "bn", "bs", "ca", "cs", "cy", "da", "de", "el",
+            "en", "es", "et", "fa", "fi", "fil", "fr", "gl", "gu", "he", "hi", "hr", "hu",
+            "hy", "id", "is", "it", "ja", "ka", "kk", "kn", "ko", "lo", "lt", "lv", "mk",
+            "ml", "mn", "ms", "my", "nl", "no", "pa", "pl", "pt", "ro", "ru", "sd", "sl",
+            "so", "sq", "sr", "sv", "ta", "th", "tr", "uk", "ur", "uz", "vi", "zh-CN",
+            "zh-HK"
+          ],
+          "featureList": [
+            "100% free premium features with absolutely no paywalls",
+            "High-capacity entry lists supporting thousands of names with fair, dynamic random selection",
+            "Direct Google Sheets integration for importing massive datasets instantly",
+            "Real-time physics engine simulating friction and momentum for a completely random, fair, and unbiased spin",
+            "Rich audio library with 150+ fully licensed music tracks and sound effects",
+            "Multi-wheel management to run multiple wheels on the same page for complex raffles",
+            "Weighted wheels supporting custom entry weights to adjust segment sizes and probability",
+            "Instant sharing via automatically generated short links for your audience",
+            "Custom visuals including custom center logos, background images, and brand themes",
+            "Integrated Unsplash gallery access with millions of high-resolution images and photo uploads",
+            "Privacy-first storage with options to save to the cloud or securely save locally for offline control",
+            "Fully localized interface natively available in 65 languages"
+          ],
+          "offers": {
+            "@type": "Offer",
+            "price": "0.00",
+            "priceCurrency": "USD"
+          },
+          "isPartOf": {
+            "@id": "https://wheelofnames.com/#website"
+          },
+          "review": {
+            "@type": "Review",
+            "author": {
+              "@type": "Person",
+              "name": "Oliver Gray"
+            },
+            "reviewRating": {
+              "@type": "Rating",
+              "ratingValue": "5"
+            },
+            "reviewBody": "Easy to setup, edit, and share links.",
+            "publisher": {
+              "@type": "Organization",
+              "name": "Trustpilot"
+            },
+            "sameAs": "https://www.trustpilot.com/review/wheelofnames.com"
+          }
+        }
+      ]
+    }</script>
+  <script type="module" crossorigin src="/assets/index-v439.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/runtime-core.esm-bundler-v439.js">
+  <link rel="modulepreload" crossorigin href="/assets/use-router-link-v439.js">
+  <link rel="modulepreload" crossorigin href="/assets/wrappers-v439.js">
+  <link rel="modulepreload" crossorigin href="/assets/stores-v439.js">
+  <link rel="modulepreload" crossorigin href="/assets/is-v439.js">
+  <link rel="modulepreload" crossorigin href="/assets/QBtn-v439.js">
+  <link rel="modulepreload" crossorigin href="/assets/nodes-v439.js">
+  <link rel="modulepreload" crossorigin href="/assets/defineProperty-v439.js">
+  <link rel="modulepreload" crossorigin href="/assets/QToggle-v439.js">
+  <link rel="stylesheet" crossorigin href="/assets/index-BZZaHzeb.css">
+</head>
+
+<body>
+  <div id=q-app></div>
+  <div id=preload-static-content>
+    <div class=preload-toolbar><img src=/images/logo-dark-background-38.png alt=logo width=38 height=38 class=rad>
+      <div>wheelofnames.com</div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap">
+      <div class=preload-col-3>
+        <h1 style="font-size: 1em; line-height: normal">Wheel of Names is the leading free online spinning wheel tool
+          used as an advanced random name picker, raffle selector, and decision maker for classrooms, events, and
+          businesses.</h1>
+      </div>
+      <div class=preload-col-6 style="position: relative"><img src=/images/gray-wheel.jpeg alt="blank wheel" width=700
+          height=700 class="w-full h-auto rad" id=preload-wheel>
+        <div class="fade-in-text pad rad">The page is slow to load and there may have been an error. To fix it, please
+          refresh the page.<ol>
+            <li>Windows, Linux or Chromebook: press <strong>Ctrl F5</strong>.</li>
+            <li>Mac computer:<ul style="margin-top: .2em">
+                <li>Safari: press <strong>Option Command E</strong> and then <strong>Command R</strong>.</li>
+                <li>Other browsers: press <strong>Command Shift R</strong>.</li>
+              </ul>
+            </li>
+            <li>Phone or tablet: swipe down from the top of the page.</li>
+          </ol>If this doesn't work, try going to <a href=https://old.wheelofnames.com>old.wheelofnames.com</a>.</div>
+      </div>
+      <div class=preload-col-3></div>
+  </div>
+</body>
+
+</html>

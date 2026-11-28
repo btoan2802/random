@@ -1,0 +1,1 @@
+import{x as e}from"./runtime-core.esm-bundler-v439.js";import{Bt as t}from"./use-router-link-v439.js";var n=t({name:`QSpace`,setup(){let t=e(`div`,{class:`q-space`});return()=>t}});export{n as t};
